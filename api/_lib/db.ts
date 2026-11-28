@@ -59,6 +59,19 @@ export function ensureSchema(): Promise<void> {
   if (!schemaPromise) {
     schemaPromise = (async () => {
       const sql = getSql();
+
+      // Fast path: when the v2 columns exist, every table exists and every
+      // migration below already ran — one cheap catalog read replaces ~17
+      // statements (including full-table UPDATE/DELETE scans). This ran on
+      // every serverless cold start, each one waking the database for nothing.
+      const ready = await queryRows<{ n: number }>(sql`
+        SELECT count(*)::int AS n
+        FROM information_schema.columns
+        WHERE table_schema = current_schema()
+          AND column_name = 'client_updated_at'
+          AND table_name IN ('reminders', 'categories', 'completions')`);
+      if (ready[0]?.n === 3) return;
+
       await sql`
         CREATE TABLE IF NOT EXISTS users (
           id            TEXT PRIMARY KEY,
