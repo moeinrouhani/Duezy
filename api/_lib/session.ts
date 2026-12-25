@@ -78,6 +78,14 @@ export async function getUserFromRequest(req: VercelRequest): Promise<UserPublic
   return row ? { id: row.id, username: row.username, displayName: row.display_name } : null;
 }
 
+/** Sign the account out everywhere EXCEPT the current device (after a password change). */
+export async function destroyOtherSessions(req: VercelRequest, userId: string): Promise<void> {
+  const token = readSessionToken(req);
+  if (!token) return;
+  const sql = getSql();
+  await sql`DELETE FROM sessions WHERE user_id = ${userId} AND id <> ${sha256(token)}`;
+}
+
 export async function destroySession(req: VercelRequest): Promise<void> {
   const token = readSessionToken(req);
   if (!token) return;

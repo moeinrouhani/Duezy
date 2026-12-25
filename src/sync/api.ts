@@ -8,6 +8,16 @@ export interface AuthUser {
   displayName: string | null;
 }
 
+/** Fields of PATCH /api/me — only what is present is changed. */
+export interface ProfilePatch {
+  /** null / empty clears it. */
+  displayName?: string | null;
+  username?: string;
+  newPassword?: string;
+  /** Required by the server when changing username or password. */
+  currentPassword?: string;
+}
+
 export class ApiError extends Error {
   constructor(
     /** Machine-readable code from the server ('network' when unreachable). */
@@ -74,6 +84,7 @@ export const api = {
     request<{ user: AuthUser }>('POST', '/api/login', { username, password }),
   logout: () => request<{ ok: boolean }>('POST', '/api/logout'),
   me: () => request<{ user: AuthUser }>('GET', '/api/me'),
+  updateProfile: (patch: ProfilePatch) => request<{ user: AuthUser }>('PATCH', '/api/me', patch),
   sync: (since: Timestamp | null, changes: SyncPayload) =>
     request<SyncResult>('POST', '/api/sync', { since, changes }),
 };

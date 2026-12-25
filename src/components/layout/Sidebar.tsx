@@ -11,6 +11,8 @@ import {
 } from 'lucide-react';
 import { cn } from '../../utils/cn';
 import { useLayoutStore } from '../../stores/layoutStore';
+import { AccountBadge } from './AccountBadge';
+import { RailLabel } from './RailLabel';
 
 const NAV = [
   { to: '/', icon: House, key: 'nav.dashboard', end: true },
@@ -18,26 +20,6 @@ const NAV = [
   { to: '/categories', icon: Tags, key: 'nav.categories' },
   { to: '/settings', icon: SlidersHorizontal, key: 'nav.settings' },
 ] as const;
-
-/**
- * Text that fades and slides away when the rail is collapsed. It never
- * wraps and stays in the DOM, so nothing reflows mid-animation — the
- * sidebar's own `overflow-hidden` simply clips it as the width shrinks.
- */
-function RailLabel({ collapsed, children, className }: { collapsed: boolean; children: React.ReactNode; className?: string }) {
-  return (
-    <span
-      aria-hidden={collapsed}
-      className={cn(
-        'whitespace-nowrap transition-[opacity,transform] duration-200 ease-[var(--ease-out)]',
-        collapsed ? 'pointer-events-none -translate-x-1 opacity-0 rtl:translate-x-1' : 'opacity-100 delay-100',
-        className,
-      )}
-    >
-      {children}
-    </span>
-  );
-}
 
 /** Desktop-only persistent navigation, collapsible to an icon rail via a floating edge button. */
 export function Sidebar() {
@@ -134,6 +116,8 @@ export function Sidebar() {
           </NavLink>
         ))}
       </nav>
+
+      <AccountBadge variant="rail" collapsed={collapsed} />
 
       <p
         aria-hidden={collapsed}

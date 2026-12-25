@@ -2,9 +2,9 @@ import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
-import { ArrowLeft, Eye, EyeOff } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import { Button } from '../../components/ui/Button';
-import { Input } from '../../components/ui/Input';
+import { Input, PasswordInput } from '../../components/ui/Input';
 import { SegmentedControl } from '../../components/ui/SegmentedControl';
 import { useAuthStore } from '../../stores/authStore';
 import { useUiStore } from '../../stores/uiStore';
@@ -31,7 +31,6 @@ export function AuthScreen() {
   const [password, setPassword] = useState('');
   const [displayName, setDisplayName] = useState('');
   const [error, setError] = useState<string | null>(null);
-  const [showPassword, setShowPassword] = useState(false);
 
   // Already signed in (or just signed in) → back to the app.
   useEffect(() => {
@@ -99,27 +98,14 @@ export function AuthScreen() {
           />
           {mode === 'register' && <p className="-mt-3 text-[0.7rem] leading-5 text-fg-2">{t('auth.usernameHint')}</p>}
 
-          <div className="relative">
-            <Input
-              label={t('auth.passwordLabel')}
-              type={showPassword ? 'text' : 'password'}
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-              dir="ltr"
-              autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
-              required
-              minLength={8}
-              className="pe-11"
-            />
-            <button
-              type="button"
-              onClick={() => setShowPassword((v) => !v)}
-              aria-label={t(showPassword ? 'auth.hidePassword' : 'auth.showPassword')}
-              className="absolute bottom-1.5 end-1.5 flex h-8 w-8 items-center justify-center rounded-lg text-fg-2 transition-colors hover:bg-surface-2 hover:text-fg-1"
-            >
-              {showPassword ? <EyeOff size={16} aria-hidden /> : <Eye size={16} aria-hidden />}
-            </button>
-          </div>
+          <PasswordInput
+            label={t('auth.passwordLabel')}
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
+            autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+            required
+            minLength={8}
+          />
           {mode === 'register' && <p className="-mt-3 text-[0.7rem] leading-5 text-fg-2">{t('auth.passwordHint')}</p>}
 
           {mode === 'register' && (

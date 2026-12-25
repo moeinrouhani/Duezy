@@ -51,6 +51,7 @@ export type ApiErrorCode =
   | 'weak_password'
   | 'username_taken'
   | 'invalid_credentials'
+  | 'invalid_current_password'
   | 'unauthorized'
   | 'rate_limited'
   | 'payload_too_large'

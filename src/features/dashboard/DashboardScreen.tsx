@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { BellOff, CalendarCheck, CircleCheck, Plus, X } from 'lucide-react';
 import { PageHeader } from '../../components/layout/PageHeader';
+import { AccountBadge } from '../../components/layout/AccountBadge';
 import { DualCalendarPanel, type DayMark } from '../../components/date-picker/DualCalendarPanel';
 import { Button, Chip, EmptyState } from '../../components/ui';
 import { CheckButton } from '../../components/ui/CheckButton';
@@ -106,7 +107,7 @@ export function DashboardScreen() {
   if (reminders.length === 0) {
     return (
       <div>
-        <PageHeader title={t('nav.dashboard')} />
+        <PageHeader title={t('nav.dashboard')} actions={<AccountBadge variant="compact" />} />
         <EmptyState
           icon={<BellOff size={26} aria-hidden />}
           title={t('home.emptyTitle')}
@@ -124,7 +125,11 @@ export function DashboardScreen() {
 
   return (
     <div className="flex flex-col gap-4">
-      <PageHeader title={t('nav.dashboard')} subtitle={localDate.formatDateLong(todayISO())} />
+      <PageHeader
+        title={t('nav.dashboard')}
+        subtitle={localDate.formatDateLong(todayISO())}
+        actions={<AccountBadge variant="compact" />}
+      />
 
       <MonthStatsCard
         summary={summary}

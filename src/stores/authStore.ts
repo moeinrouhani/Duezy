@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { api, type AuthUser } from '../sync/api';
+import { api, type AuthUser, type ProfilePatch } from '../sync/api';
 import { useSyncStore } from './syncStore';
 
 interface AuthState {
@@ -11,6 +11,7 @@ interface AuthState {
   signIn: (username: string, password: string) => Promise<void>;
   signUp: (username: string, password: string, displayName?: string) => Promise<void>;
   signOut: () => Promise<void>;
+  updateProfile: (patch: ProfilePatch) => Promise<void>;
 }
 
 /**
@@ -54,6 +55,12 @@ export const useAuthStore = create<AuthState>()((set) => ({
       set({ busy: false });
       throw error;
     }
+  },
+
+  updateProfile: async (patch) => {
+    // Same account (same id), so the sync cursor stays valid — no reset.
+    const { user } = await api.updateProfile(patch);
+    set({ user });
   },
 
   signOut: async () => {

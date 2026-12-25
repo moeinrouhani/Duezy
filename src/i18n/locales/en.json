@@ -281,8 +281,11 @@
       "method_not_allowed": "Unexpected request",
       "payload_too_large": "Too much data to sync at once",
       "server_error": "Server error — try again",
-      "server": "Something went wrong — try again"
-    }
+      "server": "Something went wrong — try again",
+      "invalid_current_password": "Current password is incorrect"
+    },
+    "checking": "Checking…",
+    "accountHint": "Signing in is optional — it only syncs your reminders across your devices."
   },
   "backup": {
     "exportedToast": "Backup downloaded",
@@ -340,5 +343,17 @@
   "weekdays": {
     "full": ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
     "short": ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"]
+  },
+  "profile": {
+    "editAction": "Edit profile",
+    "editTitle": "Edit profile",
+    "displayNameLabel": "Display name",
+    "changePasswordTitle": "Change password",
+    "newPasswordLabel": "New password",
+    "newPasswordHint": "Leave empty to keep your current password",
+    "otherDevicesNote": "Changing your password signs you out on your other devices.",
+    "currentPasswordLabel": "Current password",
+    "currentPasswordHint": "Needed to change your username or password.",
+    "savedToast": "Profile updated"
   }
 }

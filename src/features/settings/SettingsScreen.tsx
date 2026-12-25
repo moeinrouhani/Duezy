@@ -9,6 +9,7 @@ import { SegmentedControl } from '../../components/ui/SegmentedControl';
 import { Toggle } from '../../components/ui/Toggle';
 import { useConfirm } from '../../components/ui/Snackbar';
 import { AlertPicker } from '../reminder-form/AlertPicker';
+import { ProfileEditor } from './ProfileEditor';
 import { useSettingsStore } from '../../stores/settingsStore';
 import { useAuthStore } from '../../stores/authStore';
 import { useSyncStore } from '../../stores/syncStore';
@@ -22,7 +23,6 @@ import type { NotificationSupport } from '../../hooks/useNotificationScheduler';
 import { createBackup, downloadBackup, importBackup } from '../../utils/backup';
 import { useUiStore } from '../../stores/uiStore';
 import { applyPendingUpdate } from '../../pwa/update';
-import { syncNow } from '../../sync/engine';
 import { cn } from '../../utils/cn';
 import type { AccentColor, AlertOffset, CalendarSystem, Lang, ThemeMode, Weekday } from '../../domain/types';
 
@@ -55,6 +55,7 @@ export function SettingsScreen() {
   const navigate = useNavigate();
   const fileInput = useRef<HTMLInputElement>(null);
   const [permission, setPermission] = useState<NotificationSupport>(getNotificationPermission);
+  const [editingProfile, setEditingProfile] = useState(false);
 
   const user = useAuthStore((s) => s.user);
   const signOut = useAuthStore((s) => s.signOut);
@@ -87,13 +88,6 @@ export function SettingsScreen() {
     const line = t('auth.lastSyncedAt', { time });
     if (lastPulledCount === null) return line;
     return `${line} · ${t('auth.receivedCount', { count: lastPulledCount })}`;
-  };
-
-  const onSyncNow = async () => {
-    // Full two-way pass: heals any cursor/clock weirdness, not just incremental deltas.
-    const outcome = await syncNow({ full: true });
-    if (outcome === 'synced') showSnackbar(t('auth.syncedToast'));
-    else if (outcome === 'failed') showSnackbar(t('auth.syncError'));
   };
 
   const onCheckUpdates = () => {
@@ -150,18 +144,16 @@ export function SettingsScreen() {
         {user ? (
           <>
             <Row label={t('auth.signedInAs')} hint={syncLine()}>
-              <span className="max-w-40 truncate text-sm font-medium" dir="ltr">
-                {user.displayName ?? user.username}
-              </span>
+              <div className="max-w-40 text-end">
+                <p className="truncate text-sm font-medium">{user.displayName ?? user.username}</p>
+                <p className="truncate text-xs text-fg-2" dir="ltr">
+                  @{user.username}
+                </p>
+              </div>
             </Row>
             <div className="flex gap-3">
-              <Button
-                variant="secondary"
-                className="flex-1"
-                disabled={syncStatus === 'syncing'}
-                onClick={() => void onSyncNow()}
-              >
-                {t('auth.syncNow')}
+              <Button variant="secondary" className="flex-1" onClick={() => setEditingProfile(true)}>
+                {t('profile.editAction')}
               </Button>
               <Button variant="secondary" className="flex-1" onClick={() => void onSignOut()}>
                 {t('auth.signOut')}
@@ -179,6 +171,8 @@ export function SettingsScreen() {
           </>
         )}
       </Section>
+
+      <ProfileEditor open={editingProfile} onClose={() => setEditingProfile(false)} />
 
       <Section index={1} title={t('settings.languageLabel')}>
         <SegmentedControl<Lang>
